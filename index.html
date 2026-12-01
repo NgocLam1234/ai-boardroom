@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24142f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI Boardroom">
+<title>AI Boardroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="band top">
+  <div class="topbar">
+    <button class="iconbtn only-mobile" id="btnMenu" aria-label="Mở lịch sử phiên họp">☰</button>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <h1>AI Boardroom</h1>
+        <p class="sub">Phòng họp điều phối ChatGPT · Gemini · Claude</p>
+      </div>
+    </div>
+    <div class="topact">
+      <button class="btn ghost-light hide-xs" id="btnGuide">Hướng dẫn</button>
+      <button class="btn ghost-light hide-xs" id="btnBackup">Sao lưu</button>
+      <button class="btn accent" id="btnNew">+ Phiên mới</button>
+    </div>
+  </div>
+  <ol class="stepper" id="stepper" aria-label="Tiến độ phiên họp">
+    <li data-s="0"><b>1</b><span>Yêu cầu</span></li>
+    <li data-s="1"><b>2</b><span>Phân công</span></li>
+    <li data-s="2"><b>3</b><span>Bàn giao</span></li>
+    <li data-s="3"><b>4</b><span>Thu kết quả</span></li>
+    <li data-s="4"><b>5</b><span>Nghiệm thu</span></li>
+  </ol>
+</header>
+
+<div id="storageWarn" class="warn" hidden>Trình duyệt này không cho phép lưu dữ liệu (có thể do chế độ ẩn danh). Hãy dùng <b>Sao lưu → Xuất dữ liệu</b> trước khi đóng trang.</div>
+
+<div class="shell">
+  <aside class="side" id="side" aria-label="Lịch sử phiên họp">
+    <div class="side-head">
+      <h2>Lịch sử phiên họp</h2>
+      <button class="iconbtn only-mobile" id="btnCloseSide" aria-label="Đóng">✕</button>
+    </div>
+    <input type="search" id="search" placeholder="Tìm theo tên, nội dung…" aria-label="Tìm phiên họp">
+    <div class="filters" role="group" aria-label="Lọc">
+      <button class="chip on" data-f="all">Tất cả</button>
+      <button class="chip" data-f="open">Đang làm</button>
+      <button class="chip" data-f="done">Hoàn tất</button>
+    </div>
+    <ul class="hist" id="hist"></ul>
+    <div class="side-foot only-mobile">
+      <button class="btn" id="btnGuide2">Hướng dẫn</button>
+      <button class="btn" id="btnBackup2">Sao lưu</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <main class="main" id="main">
+
+    <!-- BƯỚC 1 -->
+    <section class="panel" id="secRequest">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">Bước 1</p>
+          <h2>Yêu cầu công việc</h2>
+        </div>
+        <div class="row-act">
+          <span class="saved" id="saved">Đã lưu</span>
+          <button class="btn small" id="btnDup">Nhân bản</button>
+          <button class="btn small danger" id="btnDel">Xóa</button>
+        </div>
+      </div>
+      <div class="form">
+        <label class="f full">Tên nhiệm vụ
+          <input id="fTitle" maxlength="140" placeholder="Ví dụ: Kế hoạch tăng CASA quý I">
+        </label>
+        <label class="f full"><span>Yêu cầu chi tiết <em>*</em></span>
+          <textarea id="fRequest" rows="5" placeholder="Mô tả rõ việc cần làm, đối tượng, phạm vi…"></textarea>
+        </label>
+        <label class="f">Bối cảnh / dữ liệu sẵn có
+          <textarea id="fContext" rows="3" placeholder="Thông tin nền, số liệu, ràng buộc…"></textarea>
+        </label>
+        <label class="f">Kết quả mong muốn
+          <textarea id="fGoal" rows="3" placeholder="Hình thức đầu ra: báo cáo, kế hoạch, mã nguồn…"></textarea>
+        </label>
+        <label class="f">Thời hạn
+          <input id="fDeadline" type="date">
+        </label>
+        <label class="f">Mức ưu tiên
+          <select id="fPriority">
+            <option>Bình thường</option><option>Cao</option><option>Khẩn</option><option>Thấp</option>
+          </select>
+        </label>
+        <div class="f full">
+          <span class="lbl">Chuyên gia tham gia</span>
+          <div class="toggles">
+            <label class="tg"><input type="checkbox" id="useGemini" checked> Gemini — nghiên cứu, phản biện</label>
+            <label class="tg"><input type="checkbox" id="useClaude" checked> Claude — xây dựng, bàn giao</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BƯỚC 2-4: BÀN HỌP -->
+    <section class="panel table-panel" id="secBoard">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">Bước 2 – 4</p>
+          <h2>Bàn họp chuyên gia</h2>
+        </div>
+        <p class="hint">Sao chép nội dung bàn giao → dán vào tài khoản AI tương ứng → dán kết quả trả về vào đây.</p>
+      </div>
+
+      <div class="seg only-mobile" role="tablist" id="seg">
+        <button role="tab" data-x="chatgpt" class="on">ChatGPT</button>
+        <button role="tab" data-x="gemini">Gemini</button>
+        <button role="tab" data-x="claude">Claude</button>
+      </div>
+
+      <div class="seats" id="seats">
+        <!-- ChatGPT -->
+        <article class="seat x-chatgpt show" data-x="chatgpt">
+          <header class="seat-head">
+            <span class="mono">GPT</span>
+            <div><h3>ChatGPT</h3><p>Tổng chỉ huy · phân công & nghiệm thu</p></div>
+            <span class="st" data-st="chatgpt">Chờ</span>
+          </header>
+          <div class="blk">
+            <div class="blk-h"><h4>Lệnh phân công</h4><span class="count" id="cntCmd"></span></div>
+            <pre class="prompt" id="pCmd"></pre>
+            <div class="btns">
+              <button class="btn primary" data-copy="cmd">Sao chép lệnh</button>
+              <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Mở ChatGPT ↗</a>
+            </div>
+          </div>
+          <div class="blk">
+            <div class="blk-h"><h4>Bản phân công ChatGPT trả về</h4></div>
+            <textarea id="fPlan" rows="7" placeholder="Dán toàn bộ câu trả lời của ChatGPT vào đây. Ứng dụng tự tách phần giao việc cho Gemini và Claude."></textarea>
+            <p class="note" id="planNote"></p>
+          </div>
+        </article>
+
+        <!-- Gemini -->
+        <article class="seat x-gemini" data-x="gemini">
+          <header class="seat-head">
+            <span class="mono">GEM</span>
+            <div><h3>Gemini</h3><p>Chuyên gia nghiên cứu · phản biện</p></div>
+            <span class="st" data-st="gemini">Chờ</span>
+          </header>
+          <div class="off-note">Gemini không tham gia phiên này.</div>
+          <div class="blk">
+            <div class="blk-h"><h4>Nội dung bàn giao</h4><button class="link" data-regen="gemini">Tạo lại từ mẫu</button></div>
+            <textarea id="bGemini" rows="9" class="brief"></textarea>
+            <div class="btns">
+              <button class="btn primary" data-copy="gemini">Sao chép bàn giao</button>
+              <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini ↗</a>
+            </div>
+          </div>
+          <div class="blk">
+            <div class="blk-h"><h4>Kết quả Gemini</h4></div>
+            <textarea id="rGemini" rows="7" placeholder="Dán câu trả lời của Gemini vào đây."></textarea>
+          </div>
+        </article>
+
+        <!-- Claude -->
+        <article class="seat x-claude" data-x="claude">
+          <header class="seat-head">
+            <span class="mono">CLA</span>
+            <div><h3>Claude</h3><p>Kỹ sư xây dựng · bàn giao sản phẩm</p></div>
+            <span class="st" data-st="claude">Chờ</span>
+          </header>
+          <div class="off-note">Claude không tham gia phiên này.</div>
+          <div class="blk">
+            <div class="blk-h"><h4>Nội dung bàn giao</h4><button class="link" data-regen="claude">Tạo lại từ mẫu</button></div>
+            <textarea id="bClaude" rows="9" class="brief"></textarea>
+            <div class="btns">
+              <button class="btn primary" data-copy="claude">Sao chép bàn giao</button>
+              <a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Mở Claude ↗</a>
+            </div>
+          </div>
+          <div class="blk">
+            <div class="blk-h"><h4>Kết quả Claude</h4></div>
+            <textarea id="rClaude" rows="7" placeholder="Dán câu trả lời của Claude vào đây."></textarea>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- BƯỚC 5 -->
+    <section class="panel" id="secSynth">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">Bước 5</p>
+          <h2>Tổng hợp & kết luận</h2>
+        </div>
+      </div>
+      <div class="collect" id="collect"></div>
+      <div class="blk">
+        <div class="blk-h"><h4>Lệnh tổng hợp gửi ChatGPT</h4><span class="count" id="cntSyn"></span></div>
+        <pre class="prompt tall" id="pSyn"></pre>
+        <div class="btns">
+          <button class="btn primary" data-copy="synth">Sao chép lệnh tổng hợp</button>
+          <a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Mở ChatGPT ↗</a>
+        </div>
+      </div>
+      <div class="blk verdict">
+        <div class="blk-h"><h4>Kết luận cuối cùng của ChatGPT</h4></div>
+        <textarea id="fConclusion" rows="8" placeholder="Dán kết luận nghiệm thu của ChatGPT vào đây."></textarea>
+        <div class="btns">
+          <button class="btn accent" id="btnDone">Nghiệm thu & đóng phiên</button>
+          <button class="btn" id="btnReport">Xuất báo cáo</button>
+        </div>
+        <p class="note" id="doneNote"></p>
+      </div>
+    </section>
+
+    <footer class="foot">Dữ liệu chỉ lưu trên trình duyệt của thiết bị này. Ứng dụng không kết nối tự động với AI nào — mọi chuyển giao là thủ công.</footer>
+  </main>
+</div>
+
+<!-- Hộp thoại dùng chung -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <div class="sheet-h"><h2 id="mTitle"></h2><button class="iconbtn dark" id="mClose" aria-label="Đóng">✕</button></div>
+    <div class="sheet-b" id="mBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

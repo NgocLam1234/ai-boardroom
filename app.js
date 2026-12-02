@@ -457,6 +457,35 @@ function selectSeat(k) {
   $$('.seat').forEach(s => s.classList.toggle('show', s.dataset.x === k));
 }
 
+
+/* ---------- Điều hướng 5 bước ---------- */
+function goToStep(step) {
+  const t = cur();
+  const targets = {
+    0: ['#secRequest', null],
+    1: ['#secBoard', 'chatgpt'],
+    2: ['#secBoard', t.use.gemini ? 'gemini' : 'claude'],
+    3: ['#secBoard', t.use.gemini ? 'gemini' : 'claude'],
+    4: ['#secSynth', null]
+  };
+  const [section, seat] = targets[step] || targets[0];
+  if (seat) selectSeat(seat);
+  const target = $(section);
+  if (target) {
+    const inner = step === 2
+      ? (seat === 'gemini' ? '#bGemini' : '#bClaude')
+      : step === 3
+        ? (seat === 'gemini' ? '#rGemini' : '#rClaude')
+        : null;
+    const el = inner ? $(inner) : target;
+    window.setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+  }
+  $$('#stepper li').forEach((li, i) => {
+    li.classList.toggle('selected', i === step);
+    li.setAttribute('aria-current', i === step ? 'step' : 'false');
+  });
+}
+
 function switchTask(id) {
   state.currentId = id; saveState(); fillForm(); openSide(false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -464,6 +493,15 @@ function switchTask(id) {
 
 /* ---------- Sự kiện ---------- */
 function bind() {
+  $$('#stepper li').forEach((li, i) => {
+    li.setAttribute('role', 'button');
+    li.setAttribute('tabindex', '0');
+    li.setAttribute('aria-label', `Mở bước ${i + 1}: ${STEP_NAMES[i]}`);
+    li.addEventListener('click', () => goToStep(i));
+    li.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToStep(i); }
+    });
+  });
   for (const [k, sel] of Object.entries(F)) {
     $(sel).addEventListener('input', e => {
       const t = cur(); t[k] = e.target.value;
@@ -540,6 +578,7 @@ $('#seg').querySelectorAll('button').forEach(b => b.insertAdjacentHTML('beforeen
 ensureTask();
 bind();
 fillForm();
+goToStep(statusOf(cur()).idx === 5 ? 4 : Math.min(statusOf(cur()).idx, 4));
 saveState();
 if (!localStorage_available()) $('#storageWarn').hidden = false;
 function localStorage_available() { try { const k = '__t'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; } }
